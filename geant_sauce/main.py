@@ -31,7 +31,9 @@ def parse_field_specs(parser, values, option):
         source = source.strip()
         dest = dest.strip() if separator else source
         if not source or not dest:
-            parser.error(f"{option} expects SOURCE or SOURCE=DEST, got {value!r}")
+            parser.error(
+                f"{option} expects SOURCE or SOURCE=DEST, got {value!r}"
+            )
         specs.append(FieldSpec(source=source, dest=dest))
     return specs
 
@@ -113,16 +115,18 @@ def load_sum_free_branches(tree):
     }
 
 
-def build_main_table(event_branches, hpge_channel, zero_include, main_field_arrays):
+def build_main_table(
+    event_branches, hpge_channel, zero_include, main_field_arrays
+):
+    print("Loading ROOT branches.")
     hpge = event_branches["hpge"]
     hpge_time = event_branches["hpge_time"]
     hpge_angle = event_branches["hpge_angle"]
     nai_segs = event_branches["nai_segs"]
     nai_time = event_branches["nai_time"]
 
-    hpge_mask = (
-        np.ones(len(hpge), dtype=bool) if zero_include else hpge > 0.0
-    )
+    print("Converting HPGe")
+    hpge_mask = np.ones(len(hpge), dtype=bool) if zero_include else hpge > 0.0
     main_field_series = {
         dest: pl.Series(dest, values)
         for dest, values in main_field_arrays.items()
@@ -144,6 +148,7 @@ def build_main_table(event_branches, hpge_channel, zero_include, main_field_arra
     nai_channels = []
     nai_adc = []
     nai_tdc = []
+    print("Converting NaI Segments")
     for seg_id, seg in enumerate(nai_segs):
         idx = np.flatnonzero((seg > 0.0) & hpge_mask)
         nai_evt_indices.append(idx)
@@ -195,13 +200,11 @@ def build_sum_free_table(
 ):
     if sum_free_branches is None:
         return pl.DataFrame()
-
+    print("Starting Sum-Free Conversion")
     hpge = event_branches["hpge"]
     hpge_time = event_branches["hpge_time"]
     hpge_angle = event_branches["hpge_angle"]
-    hpge_mask = (
-        np.ones(len(hpge), dtype=bool) if zero_include else hpge > 0.0
-    )
+    hpge_mask = np.ones(len(hpge), dtype=bool) if zero_include else hpge > 0.0
     selected_events = np.flatnonzero(hpge_mask)
 
     transitions = sum_free_branches["transitions"][hpge_mask]
@@ -213,7 +216,7 @@ def build_sum_free_table(
     flat_t = ak.to_numpy(ak.flatten(transitions, axis=1)).astype(np.float64)
     flat_e = ak.to_numpy(ak.flatten(hpge_sums, axis=1)).astype(np.float64)
     transition_idx = np.searchsorted(transition_energies, flat_t)
-
+    print("Converting HPGe sum-free")
     data = {
         "module": np.full(len(event_idx), HPGE_MODULE, dtype=np.int64),
         "channel": np.full(len(event_idx), hpge_channel, dtype=np.int64),
