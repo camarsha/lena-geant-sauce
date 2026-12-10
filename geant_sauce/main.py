@@ -57,7 +57,7 @@ def main():
         outfile = Path(filename).with_suffix(".parquet")
     else:
         outfile = args.parquet_file
-    outfile_sum = outfile.with_name(outfile.stem + "_sum" + outfile.suffix)
+    outfile_sum = outfile.with_name(outfile.stem + "_sum_free" + outfile.suffix)
 
     r = uproot.open(filename)["fTree;1/RawMC"]
     n_events = len(r["fEventID"].array())
