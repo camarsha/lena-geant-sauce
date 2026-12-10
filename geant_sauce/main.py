@@ -87,7 +87,7 @@ def main():
     events = []
     sum_events = []
     for i in tqdm(range(n_events)):
-        if hpge[i] > 0.0 and args.zero_include:
+        if hpge[i] > 0.0 or args.zero_include:
             add_event(
                 events,
                 module=225,
