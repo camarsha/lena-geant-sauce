@@ -37,6 +37,14 @@ def main():
         default=0,
     )
 
+    parser.add_argument(
+        "-z",
+        "--zero_include",
+        help="Include zeros in the data frames.",
+        type=bool,
+        default=False,
+    )
+
     # print help if not enough arguments
     if len(sys.argv) == 1:
         parser.print_help(sys.stderr)
@@ -79,7 +87,7 @@ def main():
     events = []
     sum_events = []
     for i in tqdm(range(n_events)):
-        if hpge[i] > 0.0:
+        if hpge[i] > 0.0 and args.zero_include:
             add_event(
                 events,
                 module=225,
